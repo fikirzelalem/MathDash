@@ -1,0 +1,56 @@
+Our project idea is to build a puzzle game called Math Dash. The game is fast paced and is
+designed to help players sharpen their math skills while competing against the clock.
+What it does:
+Our project allows players to solve math problems under a time limit. As they score higher, the
+problems become more challenging which creates an engaging environment which evaluates the
+user’s speed and skill.
+Dataflow:
+1. The player starts a timed session.
+2. Random math problems are generated and displayed.
+3. The player submits an answer, then the system checks if it is correct.
+4. The score updates and the difficulty increase as the time continues.
+5. The results and total score are displayed at the end of the session.
+Project Value Proposition:
+Our project combines both education and entertainment. It allows users to practice problem
+solving in a fun environment. It will be designed for students or other learners who want a quick
+and repeatable practice that’s motivating.
+From this project, we hope to get practical and hands-on experience with real development
+workflows, learn basic programming skills like generating random numbers, checking user input,
+keeping track of scores, and displaying those game results.
+While other similar math games exist online, such as Kahoot! and Quizlet Practice, Math Dash
+offers a fun and engaging way to practice math while also providing us with hands-on experience
+in coding and collaborative teamwork.
+Project T echnology:
+From this project, we aim to learn web development and core programming fundamentals we
+have seen in class. Our game will be built using Python, JavaScript, HTML, and CSS.
+Python will be used for the backend logic, such as generating math problems and validating
+answers, while JavaScript will handle the game logic on the frontend, including the timer and
+scoring. We plan on integrating HTML and CSS to structure and style the game interface.
+JavaScript : https://developer.mozilla.org/en-US/docs/Web/JavaScript
+For the demo, we will create sample math problems and use basic graphics or shapes from the
+internet.
+Project Planning & Meeting Notes Document:
+Our team will meet twice a week to discuss progress and assign tasks. These meetings will be a
+mix of in person sessions after class and online check-ins over Zoom/Teams. Each meeting will
+include reviewing what we built so far, setting goals for the next session, and helping each other
+troubleshoot.
+Work Division:
+●
+●
+●
+Deidra Pierre: Backend logic (problem generation, answer validation, scoring system)
+Fikir Demeke: Timer implementation and integration with the game interface
+Bitaniya Getu: Frontend design, styling, and user experience
+We will maintain weekly meeting notes in a shared Google Doc that includes:
+●
+●
+●
+Tasks completed
+Goals for the next meeting
+Questions or challenges we encountered during the duration of the project
+Project Challenges:
+The toughest challenge for our group will be making the timer run smoothly while checking
+answers and updating scores at the same time. We hope to tackle this by getting help from online
+tutorials on Youtube, Stack Overflow and documentations to understand how to handle timers
+and user input in Python or JavaScript. If we get stuck, we will reach out to the course instructor
+for more guidance.
