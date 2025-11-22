@@ -1,5 +1,8 @@
 import { randomUUID } from "crypto";
-import type { GameSession, MathProblem, Difficulty, OperationType } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
+import { db } from "./db";
+import type { GameSession, MathProblem, Difficulty, OperationType, InsertUser, User, InsertHighScore, HighScore } from "@shared/schema";
+import { users, highScores } from "@shared/schema";
 
 export interface IStorage {
   // Game session operations
@@ -10,6 +13,18 @@ export interface IStorage {
   setCurrentProblem(sessionId: string, problem: MathProblem): Promise<void>;
   incrementProblemIndex(sessionId: string): Promise<void>;
   generateNextProblem(sessionId: string): Promise<MathProblem>;
+  
+  // User operations
+  createUser(user: InsertUser): Promise<User>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  getUserById(id: number): Promise<User | undefined>;
+  
+  // High score operations
+  createHighScore(highScore: InsertHighScore): Promise<HighScore>;
+  getUserHighScores(userId: number, limit?: number): Promise<HighScore[]>;
+  getLeaderboard(difficulty: string, gameMode: string, limit?: number): Promise<(HighScore & { username: string })[]>;
+  getUserBestScore(userId: number, difficulty: string, gameMode: string): Promise<HighScore | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -186,6 +201,78 @@ export class MemStorage implements IStorage {
 
   private randomInt(min: number, max: number): number {
     return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  
+  // User operations
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values(user).returning();
+    return newUser;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async getUserById(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+  
+  // High score operations
+  async createHighScore(highScore: InsertHighScore): Promise<HighScore> {
+    const [newScore] = await db.insert(highScores).values(highScore).returning();
+    return newScore;
+  }
+
+  async getUserHighScores(userId: number, limit: number = 10): Promise<HighScore[]> {
+    return await db
+      .select()
+      .from(highScores)
+      .where(eq(highScores.userId, userId))
+      .orderBy(desc(highScores.score))
+      .limit(limit);
+  }
+
+  async getLeaderboard(difficulty: string, gameMode: string, limit: number = 10): Promise<(HighScore & { username: string })[]> {
+    const results = await db
+      .select({
+        id: highScores.id,
+        userId: highScores.userId,
+        score: highScores.score,
+        difficulty: highScores.difficulty,
+        accuracy: highScores.accuracy,
+        problemsSolved: highScores.problemsSolved,
+        maxStreak: highScores.maxStreak,
+        gameMode: highScores.gameMode,
+        createdAt: highScores.createdAt,
+        username: users.username,
+      })
+      .from(highScores)
+      .innerJoin(users, eq(highScores.userId, users.id))
+      .where(eq(highScores.difficulty, difficulty))
+      .orderBy(desc(highScores.score))
+      .limit(limit);
+    
+    return results;
+  }
+
+  async getUserBestScore(userId: number, difficulty: string, gameMode: string): Promise<HighScore | undefined> {
+    const [bestScore] = await db
+      .select()
+      .from(highScores)
+      .where(eq(highScores.userId, userId))
+      .where(eq(highScores.difficulty, difficulty))
+      .where(eq(highScores.gameMode, gameMode))
+      .orderBy(desc(highScores.score))
+      .limit(1);
+    
+    return bestScore;
   }
 }
 

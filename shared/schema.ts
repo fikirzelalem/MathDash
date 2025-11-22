@@ -1,4 +1,7 @@
+import { pgTable, serial, varchar, integer, timestamp, boolean, real } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { sql } from "drizzle-orm";
 
 // Game difficulty levels
 export const difficultyLevels = ['easy', 'medium', 'hard'] as const;
@@ -7,6 +10,36 @@ export type Difficulty = typeof difficultyLevels[number];
 // Math operation types
 export const operationTypes = ['addition', 'subtraction', 'multiplication', 'division'] as const;
 export type OperationType = typeof operationTypes[number];
+
+// Users table
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: varchar("username", { length: 50 }).notNull().unique(),
+  email: varchar("email", { length: 255 }).notNull().unique(),
+  passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true });
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
+
+// High scores table
+export const highScores = pgTable("high_scores", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id).notNull(),
+  score: integer("score").notNull(),
+  difficulty: varchar("difficulty", { length: 10 }).notNull(),
+  accuracy: real("accuracy").notNull(),
+  problemsSolved: integer("problems_solved").notNull(),
+  maxStreak: integer("max_streak").notNull(),
+  gameMode: varchar("game_mode", { length: 20 }).notNull().default('timed'),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertHighScoreSchema = createInsertSchema(highScores).omit({ id: true, createdAt: true });
+export type InsertHighScore = z.infer<typeof insertHighScoreSchema>;
+export type HighScore = typeof highScores.$inferSelect;
 
 // Math Problem schema
 export const mathProblemSchema = z.object({
